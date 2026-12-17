@@ -859,13 +859,16 @@ document.addEventListener('DOMContentLoaded', function catchUp() {
   if (S.catchUp2026) return;
   /* v14: the version shared with church (window.__share, no link to Ben's server) starts on track from the day it is first opened */
   const fresh = window.__share && !Object.keys(S.read || {}).length, td = today();
-  const y = fresh ? td.getFullYear() : CATCHUP.y, d = fresh ? dayOfYear(td) : dayOfYear(new Date(y, CATCHUP.m, CATCHUP.d));
+  /* v22 (Ben): church version starts at Genesis 1, reading 1 - nothing is marked read on first open */
+  const y = fresh ? td.getFullYear() : CATCHUP.y, d = fresh ? 0 : dayOfYear(new Date(y, CATCHUP.m, CATCHUP.d));
   if (fresh && y < START_YEAR) { S.catchUp2026 = 1; flushSave(); return; }
   markUntil(y, d);
   if (fresh) { S.shareStart = [y, d]; S.shareAuto = JSON.stringify(counts(y)); }
   S.catchUp2026 = 1; flushSave();
   show(view);
 });
+/* v22: church installs from v14-v21 that were auto-marked on first open and not touched by hand -> start over at Genesis, reading 1 */
+document.addEventListener('DOMContentLoaded', () => { const ss = S.shareStart; if (window.__share && ss && ss[1] > 0 && S.shareAuto === JSON.stringify(counts(ss[0]))) { S.read[String(ss[0])] = []; S.shareStart = [ss[0], 0]; S.shareAuto = JSON.stringify(counts(ss[0])); flushSave(); show(view); } });
 document.addEventListener('DOMContentLoaded', () => { if (window.__share && !S.welcomed) welcome(); });
 applyLook();
 show('vRead');
