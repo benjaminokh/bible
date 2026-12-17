@@ -45,6 +45,14 @@ header h1{flex:1;margin:0;font:600 19px/1.2 var(--serif);text-align:center;white
 .passes span{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--muted)}
 .passes span.done{border-color:var(--green);color:var(--green);background:rgba(63,174,90,.12)}
 .passes span.now{border-color:var(--red);background:var(--red);color:#fff}
+.passes span{cursor:pointer}
+#pwBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#pwBox .pw{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px}
+#pwBox .pwt{font:600 19px var(--serif);text-align:center;margin-bottom:14px}
+#pwBox button{display:block;width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:16px;margin-top:10px;background:var(--card2)}
+#pwBox .pwy{background:var(--green);color:#fff}
+#pwBox .pwn{background:var(--red);color:#fff}
+#pwUndo{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .hbtn.on{color:var(--accent2);background:var(--card2)}
 .hbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
@@ -436,6 +444,32 @@ function renderPasses() {
   let h = '';
   for (let p = 0; p < PASSES; p++) h += '<span class="' + (p < done ? 'done' : p === now ? 'now' : '') + '">' + (p + 1) + '</span>';
   el.innerHTML = h;
+  el.onclick = e => { const sp = e.target.closest('span'); if (sp) passPopup([...el.children].indexOf(sp) + 1); };
+}
+/* v21 (Ben): tap box 1 / 2 / 3 -> "read" (readings 1..k all done) or "not read" (readings k.. not done) */
+function passPopup(k) {
+  if (k < 1 || k > PASSES) return;
+  const old = document.getElementById('pwBox'); if (old) old.remove();
+  const box = document.createElement('div'); box.id = 'pwBox';
+  box.innerHTML = '<div class="pw"><div class="pwt">Прочтение ' + k + ' из ' + PASSES + '</div>' +
+    '<button class="pwy" id="pwY">✓ Прочитал ' + k + ' ' + razWord(k) + '</button>' +
+    '<button class="pwn" id="pwN">✗ Не прочитал</button><button id="pwC">Отмена</button></div>';
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.onclick = e => { if (e.target === box) close(); };
+  box.querySelector('#pwC').onclick = close;
+  const apply = on => {
+    const y = planYear(), c = counts(y), before = c.slice();
+    while (c.length < TOTAL) c.push(0);
+    for (let i = 0; i < TOTAL; i++) c[i] = on ? Math.max(c[i] || 0, k) : Math.min(c[i] || 0, k - 1);
+    upToUndo = null; readPass = null; flushSave(); close(); show(view);
+    const u0 = document.getElementById('pwUndo'); if (u0) u0.remove();
+    const u = document.createElement('button'); u.id = 'pwUndo'; u.textContent = '↩ Отменить'; document.body.appendChild(u);
+    const t = setTimeout(() => u.remove(), 7000);
+    u.onclick = () => { clearTimeout(t); u.remove(); S.read[String(y)] = before; flushSave(); show(view); };
+  };
+  box.querySelector('#pwY').onclick = () => apply(true);
+  box.querySelector('#pwN').onclick = () => apply(false);
 }
 
 /* reader */
@@ -775,7 +809,16 @@ function markUntil(y, d) {   /* every plan day before day d counts as read */
   while (c.length < TOTAL) c.push(0);
   for (let s = 0; s < end; s++) { const id = s % TOTAL, k = Math.floor(s / TOTAL) + 1; if ((c[id] || 0) < k) c[id] = k; }
 }
-function passesTo(n, quiet) { n = Math.max(1, Math.min(3, n)); if (n === PASSES) return; PASSES = n; S.passes = n; for (const k in PLANS) delete PLANS[k];
+/* v21 (Ben): changing "Раз в год" keeps the book + chapter he is on. If he is on a reading past the new number,
+   that place now counts in the last reading (before it = read n times, from it on = n-1 times). */
+function keepPlace(n) {
+  const y = planYear(), c = counts(y);
+  if (allPassesDone(y)) { for (let i = 0; i < c.length; i++) c[i] = Math.min(c[i] || 0, n); return; }
+  const p = curPass(y); if (p < n) return;
+  const nx = nextCh(); while (c.length < TOTAL) c.push(0);
+  for (let i = 0; i < TOTAL; i++) c[i] = Math.min(c[i] || 0, i < nx ? n : n - 1);
+}
+function passesTo(n, quiet) { n = Math.max(1, Math.min(3, n)); if (n === PASSES) return; { const ss = S.shareStart; if (!(window.__share && ss && S.shareAuto === JSON.stringify(counts(ss[0])))) keepPlace(n); } PASSES = n; S.passes = n; for (const k in PLANS) delete PLANS[k];
     /* shared version: nothing marked by hand yet -> the start-day catch-up is redone for the new number */
     const ss = S.shareStart; if (window.__share && ss && S.shareAuto === JSON.stringify(counts(ss[0]))) { S.read[String(ss[0])] = []; markUntil(ss[0], ss[1]); S.shareAuto = JSON.stringify(counts(ss[0])); } save(); if (!quiet) renderSet(); }
 
