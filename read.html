@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Библия</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Библия">
+<style>
+:root{
+  --bg:#14120f; --card:#1f1c18; --card2:#2a2620; --line:#38332b;
+  --text:#ece6da; --muted:#9a9184; --accent:#d9a441; --accent2:#f0c46a;
+  --green:#3fae5a; --red:#d9473f; --sel:rgba(217,164,65,.22);
+  --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --sans: system-ui, Roboto, "Segoe UI", sans-serif;
+  --fs:20px;
+}
+#welcome{position:fixed;inset:0;z-index:999;background:var(--bg);overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+.wcard{max-width:520px;margin:0 auto;color:var(--text);font-family:system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wt{font-size:30px;font-weight:800;color:var(--accent2);margin:6px 0 10px}.wq{font-size:19px;font-weight:700;margin:18px 0 10px}
+.wnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.wnums button{height:64px;font-size:26px!important;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;font-weight:700}
+.wnums button.on{background:var(--accent);border-color:var(--accent);color:#1a1408}
+.wsm{color:var(--muted);font-size:14px}.wgo{display:block;width:100%;height:54px;margin:18px 0 8px;border:0;border-radius:14px;background:var(--accent);color:#1a1408;font-size:18px;font-weight:800}
+.wrow{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.wrow b{font-size:17px}.wrow div div{color:var(--muted);font-size:15px}
+.wic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--accent2);font-size:0}
+.wic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.wplay svg{fill:currentColor;stroke:none}
+:root[data-theme="light"]{
+  --bg:#f6f1e7; --card:#fffdf8; --card2:#efe8da; --line:#ddd3c1;
+  --text:#2a241c; --muted:#7c7263; --accent:#a8731c; --accent2:#c58b26;
+  --sel:rgba(168,115,28,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:2px;padding:10px 6px 8px;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+header h1{flex:1;margin:0;font:600 19px/1.2 var(--serif);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{min-width:42px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--muted)}
+.hbtn:active{background:var(--card2)}
+.passes{display:none;gap:5px;margin-left:2px}
+.passes.show{display:flex}
+.passes.many{gap:3px}.passes.many span{width:22px;height:26px;font-size:12px;border-radius:6px}
+.passes span{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--muted)}
+.passes span.done{border-color:var(--green);color:var(--green);background:rgba(63,174,90,.12)}
+.passes span.now{border-color:var(--red);background:var(--red);color:#fff}
+.hbtn.on{color:var(--accent2);background:var(--card2)}
+.hbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+nav.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--accent2)}
+.view{display:none}.view.on{display:block}
+
+/* reader */
+.reader{padding:18px 20px 40px;max-width:760px;margin:0 auto}
+.chtitle{font:600 15px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin:4px 0 2px}
+.chnum{font:700 54px/1 var(--serif);text-align:center;color:var(--accent);margin:4px 0 18px}
+.passnote{text-align:center;font-size:13px;color:var(--muted);margin:-8px 0 16px}
+.text{font:var(--fs)/1.65 var(--serif)}
+.v{border-radius:4px;padding:1px 0;transition:background .15s}
+.text.lines .v{display:block;margin-bottom:.35em}
+.v sup{font:600 .55em var(--sans);color:var(--accent);margin:0 3px 0 4px;vertical-align:.55em}
+.v.s{outline:2px dashed var(--accent);outline-offset:1px;background:var(--sel)}
+.h1{background:rgba(255,214,0,.38)} .h2{background:rgba(80,200,110,.36)} .h3{background:rgba(80,160,255,.36)}
+.h4{background:rgba(255,110,170,.36)} .h5{background:rgba(255,150,40,.40)}
+:root[data-theme="light"] .h1{background:rgba(255,220,0,.55)} :root[data-theme="light"] .h2{background:rgba(90,210,120,.45)}
+:root[data-theme="light"] .h3{background:rgba(90,170,255,.42)} :root[data-theme="light"] .h4{background:rgba(255,120,180,.42)}
+:root[data-theme="light"] .h5{background:rgba(255,160,50,.48)}
+.donebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:34px 0 12px;padding:18px;border-radius:16px;
+  font:700 19px var(--sans);background:var(--card2);color:var(--text);border:2px solid var(--line)}
+.donebtn.yes{background:rgba(63,174,90,.16);border-color:var(--green);color:var(--green)}
+.allbox{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:15px 16px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);font:600 16px var(--sans);color:var(--text);text-align:left}
+.allbox .bx{flex:none;width:28px;height:28px;border-radius:7px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1}
+.allbox.yes{color:var(--green);border-color:var(--green)} .allbox.yes .bx{background:var(--green);border-color:var(--green);color:#fff}
+.allask{margin:-6px 0 14px;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.allask .acts{display:flex;gap:10px;margin-top:12px}
+.allask .acts button{flex:1;padding:13px;border-radius:12px;font-weight:700;font-size:16px;background:var(--card);border:1px solid var(--line)}
+.allask .acts .ok{background:var(--green);border-color:var(--green);color:#fff}
+.navrow{display:flex;gap:10px}
+.navrow button{flex:1;padding:15px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:16px}
+.navrow button:disabled{opacity:.35}
+
+/* selection sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+  padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:40;transform:translateY(110%);transition:transform .2s;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+.sheet.on{transform:none}
+.sheet .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sheet .lbl{font-size:14px;color:var(--muted);margin-bottom:12px}
+.dot{width:46px;height:46px;border-radius:50%;border:3px solid transparent}
+.dot.c1{background:#f5cf1d}.dot.c2{background:#4cc56c}.dot.c3{background:#4f9dff}.dot.c4{background:#ff6faa}.dot.c5{background:#ff9a2e}
+.sheet .acts{display:flex;gap:10px;margin-top:14px}
+.sheet .acts button{flex:1;padding:13px;border-radius:12px;background:var(--card2);font-weight:600;font-size:15px}
+
+/* focus window */
+#focus{position:fixed;left:6px;right:6px;z-index:30;pointer-events:none;border-radius:10px;
+  box-shadow:0 0 0 300vmax rgba(0,0,0,.95);display:none}
+#focus.on{display:block}
+#focus .edge{position:absolute;left:50%;transform:translateX(-50%);width:120px;height:30px;pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
+#focus .edge i{display:block;width:64px;height:6px;border-radius:3px;background:var(--accent)}
+#focus .top{top:-30px} #focus .bot{bottom:-30px}
+#focus .grip{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:34px;height:84px;pointer-events:auto;touch-action:none;
+  display:flex;align-items:center;justify-content:center;background:var(--accent);border-radius:12px 0 0 12px;color:#000;font-size:20px;opacity:.85}
+#focus .frame{position:absolute;inset:0;border:2px solid rgba(217,164,65,.55);border-radius:10px}
+/* auto-scroll */
+#asFab{position:fixed;right:16px;bottom:84px;z-index:35;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#1a1307;
+  display:none;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#asFab.show{display:flex}
+#asFab svg{width:26px;height:26px;fill:currentColor}
+#asBar{position:fixed;left:12px;right:12px;bottom:80px;z-index:35;display:none;align-items:center;gap:8px;padding:8px;border-radius:18px;
+  background:var(--card2);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#asBar.on{display:flex}
+#asBar button{height:50px;min-width:50px;border-radius:14px;background:var(--card);font-size:24px;font-weight:700}
+#asBar .stop{background:var(--accent);color:#1a1307;min-width:64px}
+#asBar .stop svg{width:22px;height:22px;fill:currentColor}
+#asBar .sp{flex:1;text-align:center}
+#asBar .sp b{display:block;font-size:20px}
+#asBar .sp span{font-size:12px;color:var(--muted)}
+#focusClose{position:fixed;top:12px;right:12px;z-index:31;display:none;padding:10px 16px;border-radius:22px;background:var(--card2);color:var(--text);font-weight:600;border:1px solid var(--line)}
+#focusClose.on{display:block}
+#focusHint{position:fixed;left:0;right:0;bottom:150px;z-index:31;text-align:center;color:#bbb;font-size:13px;display:none;padding:0 20px}
+#focusHint.on{display:block}
+
+/* lists */
+.pad{padding:14px 14px 30px;max-width:760px;margin:0 auto}
+.seg{display:flex;gap:10px;margin-bottom:14px}
+.seg button{flex:1;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;color:var(--muted)}
+.seg .lt{flex:none;width:56px;font-size:20px;font-weight:700}
+.seg .here{flex:1;color:var(--text);text-align:left;padding:12px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--accent);color:#1a1307;border-color:var(--accent)}
+.brow{display:flex;align-items:center;gap:12px;padding:15px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;width:100%;text-align:left}
+.brow .nm{flex:1;font-weight:600;font-size:17px}
+.brow .ct{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.brow .ct.full{color:var(--green);font-weight:700}
+.bar{height:4px;border-radius:2px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.cbtn{position:relative;aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.cbtn.rd{border-color:var(--green);color:var(--green);background:rgba(63,174,90,.12)}
+.cbtn.rd::after{content:"✓";position:absolute;top:2px;right:6px;font-size:13px}
+.cbtn.cur{outline:2px solid var(--accent);outline-offset:1px}
+.cbtn.nx{border:2px solid var(--red);color:#fff;background:var(--red);outline:none}
+.brow .nxd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-left:8px;vertical-align:middle}
+.seg .here.nx{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 14px}
+.h2t{font:600 22px var(--serif);margin:6px 0 4px}
+
+/* calendar */
+.status{border-radius:16px;padding:16px;margin-bottom:14px;background:var(--card);border:1px solid var(--line)}
+.status .big{font:700 22px var(--sans)}
+.status .big.bad{color:var(--red)} .status .big.good{color:var(--green)}
+.status .small{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.45}
+.todaycard{border-radius:16px;padding:16px;margin-bottom:14px;background:var(--card2)}
+.todaycard .t{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.todaycard .r{font:600 19px var(--serif);margin:6px 0 12px}
+.todaycard button{width:100%;padding:14px;border-radius:12px;background:var(--accent);color:#1a1307;font-weight:700;font-size:16px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.mhead .mn{font:600 20px var(--serif)}
+.mhead button{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;color:var(--muted);text-align:center;margin-bottom:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{position:relative;aspect-ratio:1/1.05;border-radius:10px;background:var(--card);display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 6px;font-size:14px;font-weight:600;overflow:hidden}
+.day.empty{background:none}
+.day.out{opacity:.35}
+.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.day{font-size:12px}
+.day svg{position:absolute;left:24%;top:30%;width:56%;height:60%}
+.day svg line{stroke-width:9;stroke-linecap:round}
+.day.g svg line{stroke:var(--green)} .day.r svg line{stroke:var(--red)}
+.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);margin:12px 0}
+.legend b{font-size:16px}
+.dayitem{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--card);margin-bottom:8px;width:100%;text-align:left;font-size:17px}
+.dayitem .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.dayitem.rd .ck{border-color:var(--green);background:var(--green);color:#fff}
+.dayitem .nm{flex:1}
+
+/* highlights */
+.hlitem{padding:14px;border-radius:12px;background:var(--card);margin-bottom:8px;width:100%;text-align:left;border-left:6px solid}
+.hlitem .ref{font-weight:700;font-size:14px;color:var(--muted);margin-bottom:4px}
+.hlitem .tx{font:16px/1.45 var(--serif)}
+.empty-note{color:var(--muted);text-align:center;padding:40px 20px;line-height:1.5}
+
+/* settings */
+.set{background:var(--card);border-radius:14px;padding:6px 14px;margin-bottom:14px}
+.set .it{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.set .it:last-child{border-bottom:0}
+.set .it span{font-size:16px}
+.pill{display:flex;gap:6px}
+.pill button{padding:9px 14px;border-radius:10px;background:var(--card2);font-weight:600}
+.pill button.on{background:var(--accent);color:#1a1307}
+.wide{width:100%;padding:14px;border-radius:12px;background:var(--card2);font-weight:600;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);color:var(--text);padding:12px 18px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;font-size:15px;border:1px solid var(--line)}
+.toast.on{opacity:1}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+.motto{margin:4px 0 14px;padding:16px 16px 14px;border-radius:16px;background:var(--card, rgba(127,127,127,.08));border:1px solid var(--line, rgba(127,127,127,.2));text-align:center}
+.motto .mt1{font-size:19px;font-weight:800;line-height:1.35}
+.motto .mt2{margin-top:10px;font-size:16px;line-height:1.5}
+.motto .mt3{margin-top:6px;font-size:13px;font-weight:700;opacity:.7}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="hbtn" id="hBack" style="visibility:hidden" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="passes" id="passes" aria-label="Прочтения за год"></div>
+    <button class="hbtn" id="hPrev" aria-label="Предыдущая глава"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="title">Библия</h1>
+    <button class="hbtn" id="hNext" aria-label="Следующая глава"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="hbtn" id="hTheme" aria-label="Дневной / ночной режим"><svg viewBox="0 0 24 24" id="themeIco"></svg></button>
+    <button class="hbtn" id="hFocus" aria-label="Окно"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M3 4h18M3 20h18"/></svg></button>
+  </header>
+  <main id="main">
+    <section class="view" id="vRead"><div class="reader" id="reader"></div></section>
+    <section class="view" id="vBooks"><div class="pad" id="books"></div></section>
+    <section class="view" id="vPlan"><div class="pad" id="plan"></div></section>
+    <section class="view" id="vHl"><div class="pad" id="hls"></div></section>
+    <section class="view" id="vSet"><div class="pad" id="sets"></div></section>
+  </main>
+  <nav class="tabs" id="tabs">
+    <button data-v="vRead"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Читать</button>
+    <button data-v="vBooks"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Книги</button>
+    <button data-v="vPlan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>План</button>
+    <button data-v="vHl"><svg viewBox="0 0 24 24"><path d="M9 11l-6 6v3h3l6-6M14 6l4 4M9 11l5-5 4 4-5 5z"/></svg>Выделения</button>
+    <button data-v="vSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="lbl" id="sheetLbl">Выделить</div>
+  <div class="row">
+    <button class="dot c1" data-c="1" aria-label="Жёлтый"></button>
+    <button class="dot c2" data-c="2" aria-label="Зелёный"></button>
+    <button class="dot c3" data-c="3" aria-label="Синий"></button>
+    <button class="dot c4" data-c="4" aria-label="Розовый"></button>
+    <button class="dot c5" data-c="5" aria-label="Оранжевый"></button>
+  </div>
+  <div class="acts">
+    <button id="sRemove">Убрать цвет</button>
+    <button id="sCopy">Копировать</button>
+    <button id="sCancel">Готово</button>
+  </div>
+</div>
+
+<div id="focus"><div class="frame"></div><div class="edge top" data-e="top"><i></i></div><div class="edge bot" data-e="bot"><i></i></div><div class="grip" data-e="move">⇅</div></div>
+<button id="focusClose">✕ Закрыть окно</button>
+<div id="focusHint">Листайте текст пальцем. Жёлтые полоски — размер окна, ⇅ — передвинуть окно.</div>
+<button id="asFab" aria-label="Автопрокрутка"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+<div id="asBar"><button id="asSlow" aria-label="Медленнее">−</button><div class="sp"><b id="asLvl">5</b><span>скорость</span></div><button id="asFast" aria-label="Быстрее">+</button><button class="stop" id="asStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+<div class="toast" id="toast"></div>
+
+<script src="meta.js"></script>
+<script>
+"use strict";
+window.__B = window.__B || {};
+const START_YEAR = 2026;
+let PASSES = 3;   /* v14 (Ben #39): how many times through the Bible per year - chosen in Settings (S.passes, 1-3) */
+/* 2026: Ben starts on Oct 23 - every day before that counts as read (one time). 2027+ normal. */
+const CATCHUP = { y: 2026, m: 9, d: 23 };
+const NB = BOOKS.length, OT = 39;
+const OFF = []; let TOTAL = 0;
+for (let i = 0; i < NB; i++) { OFF.push(TOTAL); TOTAL += BOOKS[i][2]; }
+const CH_LEN = [].concat(...CHLEN);           // length (letters) of each chapter, in Bible order
+function chId(b, c) { return OFF[b] + c; }
+function chFromId(id) { let b = NB - 1; while (OFF[b] > id) b--; return [b, id - OFF[b]]; }
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* ---------- saved data (kept forever, on the phone) ---------- */
+let S = { v: 1, lines: false, asSpeed: 5, hl: {}, read: {}, pos: [0, 0], fs: 20, theme: 'dark', focus: { top: 220, h: 150 }, booksTab: 0 };
+function loadState() {
+  let raw = null;
+  try { if (window.Android) raw = Android.load(); } catch (e) {}
+  if (!raw) { try { raw = localStorage.getItem('bible'); } catch (e) {} }
+  if (raw) { try { Object.assign(S, JSON.parse(raw)); } catch (e) {} }
+}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(flushSave, 300); }
+function flushSave() {
+  clearTimeout(saveT);
+  if (window.syncTrack) syncTrack();
+  const j = JSON.stringify(S);
+  try { if (window.Android) Android.save(j); } catch (e) {}
+  try { localStorage.setItem('bible', j); } catch (e) {}
+  if (window.syncSoon) syncSoon();
+}
+window.flushSave = flushSave;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1300); }
+
+/* ---------- dates ---------- */
+function today() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function planYear() { return Math.max(today().getFullYear(), START_YEAR); }
+function daysIn(y) { return (new Date(y, 1, 29).getMonth() === 1) ? 366 : 365; }
+function dayOfYear(d) { return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
+
+/* ---------- reading plan: 3 times through the Bible each year ----------
+   Every day ends at the end of a chapter. Days are split by reading length
+   (number of letters), so each day takes about the same time.            */
+const PLANS = {};
+function plan(y) {
+  if (PLANS[y]) return PLANS[y];
+  const days = daysIn(y), N = TOTAL * PASSES;
+  const cum = new Float64Array(N + 1);
+  for (let s = 0; s < N; s++) cum[s + 1] = cum[s] + CH_LEN[s % TOTAL];
+  const tot = cum[N], ends = [];
+  let prev = 0;
+  for (let d = 1; d < days; d++) {
+    const t = tot * d / days;
+    let lo = 0, hi = N;                              // first k with cum[k] >= t
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; }
+    let k = lo;
+    if (k > 0 && Math.abs(cum[k - 1] - t) <= Math.abs(cum[k] - t)) k--;
+    k = Math.max(k, prev + 1); k = Math.min(k, N - (days - d));
+    ends.push(k); prev = k;
+  }
+  ends.push(N);                                     // last day takes whatever is left
+  return (PLANS[y] = { days, ends, N });
+}
+function dayRange(y, d) { const p = plan(y); return [d === 0 ? 0 : p.ends[d - 1], p.ends[d]]; }
+/* read counts: S.read[year][chapterId] = how many times read this year (0..3).
+   Slot s (pass p, chapter id) is done when count > p.                       */
+function counts(y) { const k = String(y); if (!S.read[k]) S.read[k] = []; return S.read[k]; }
+function cnt(y, id) { return counts(y)[id] || 0; }
+function slotDone(y, s) { return cnt(y, s % TOTAL) > Math.floor(s / TOTAL); }
+function dayDone(y, d) { const [a, b] = dayRange(y, d); for (let s = a; s < b; s++) if (!slotDone(y, s)) return false; return true; }
+function curPass(y) {           // which reading (0,1,2) he is on now
+  const c = counts(y); let m = PASSES;
+  for (let i = 0; i < TOTAL; i++) { const v = c[i] || 0; if (v < m) m = v; if (!m) break; }
+  return Math.min(m, PASSES - 1);
+}
+/* next chapter to read (red): the chapter right after the last one read in the current reading;
+   if that runs past Revelation, the first chapter still not read. -1 = everything read. */
+function nextCh() {
+  const y = planYear(); if (allPassesDone(y)) return -1;
+  const p = curPass(y); let last = -1;
+  for (let i = 0; i < TOTAL; i++) if (cnt(y, i) > p) last = i;
+  if (last + 1 < TOTAL) return last + 1;
+  for (let i = 0; i < TOTAL; i++) if (cnt(y, i) <= p) return i;
+  return -1;
+}
+let readPass = null;            // which reading the open chapter counts for (null = current)
+function rPass() { return readPass === null ? curPass(planYear()) : readPass; }
+function isRead(id, p) { const y = planYear(); return cnt(y, id) > (p === undefined ? curPass(y) : p); }
+function allPassesDone(y) { return curPassRaw(y) >= PASSES; }
+function curPassRaw(y) { const c = counts(y); let m = 99; for (let i = 0; i < TOTAL; i++) { const v = c[i] || 0; if (v < m) m = v; } return m; }
+function markRead(id, on, p) {
+  const y = planYear(), c = counts(y);
+  while (c.length <= id) c.push(0);
+  if (on) c[id] = Math.max(c[id] || 0, p + 1); else c[id] = Math.min(c[id] || 0, p);
+  save();
+}
+/* "read this chapter and all before it" (for the reading shown, pass p):
+   every chapter up to id counts as read p+1 times, every later chapter at least p times. */
+function upToMissing(id, p) {
+  const y = planYear(); let n = 0;
+  for (let i = 0; i < TOTAL; i++) { const need = i <= id ? p + 1 : p; if (cnt(y, i) < need) n += need - cnt(y, i); }
+  return n;
+}
+let upToUndo = null, upToAsk = false;
+function markUpTo(id, p) {
+  const y = planYear(), c = counts(y);
+  upToUndo = { y, id, data: c.slice() };
+  while (c.length < TOTAL) c.push(0);
+  for (let i = 0; i < TOTAL; i++) { const need = i <= id ? p + 1 : p; if ((c[i] || 0) < need) c[i] = need; }
+  save();
+}
+function status(y) {
+  const t = today(), p = plan(y);
+  if (t.getFullYear() < y) {
+    let ahead = 0; for (let s = 0; s < p.N; s++) if (slotDone(y, s)) ahead++;
+    return { before: true, ahead };
+  }
+  const d = t.getFullYear() > y ? p.days : dayOfYear(t);
+  const yEnd = d === 0 ? 0 : p.ends[d - 1];
+  const tEnd = d >= p.days ? p.N : p.ends[d];
+  let behind = 0, todayLeft = 0, ahead = 0;
+  for (let s = 0; s < yEnd; s++) if (!slotDone(y, s)) behind++;
+  for (let s = yEnd; s < tEnd; s++) if (!slotDone(y, s)) todayLeft++;
+  for (let s = tEnd; s < p.N; s++) if (slotDone(y, s)) ahead++;
+  return { d, behind, todayLeft, ahead, todayTotal: tEnd - yEnd };
+}
+function chName(id, full) { const [b, c] = chFromId(id); return (full ? BOOKS[b][0] : BOOKS[b][1]) + ' ' + (c + 1); }
+function rangeText(a, b) {
+  const s1 = chFromId(a % TOTAL), s2 = chFromId((b - 1) % TOTAL);
+  if (s1[0] === s2[0] && b - a < TOTAL) return BOOKS[s1[0]][1] + ' ' + (s1[1] + 1) + (s1[1] !== s2[1] ? '–' + (s2[1] + 1) : '');
+  return chName(a % TOTAL) + ' – ' + chName((b - 1) % TOTAL);
+}
+
+/* ---------- loading book text ---------- */
+const loading = {};
+function loadBook(b) {
+  if (window.__B[b]) return Promise.resolve(window.__B[b]);
+  if (loading[b]) return loading[b];
+  return (loading[b] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'b/' + String(b).padStart(2, '0') + '.js';
+    s.onload = () => res(window.__B[b]); s.onerror = rej;
+    document.head.appendChild(s);
+  }));
+}
+
+/* ---------- views ---------- */
+let view = 'vRead', bookOpen = null, dayOpen = null, calMonth = null;
+function show(v) {
+  view = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  document.querySelectorAll('#tabs button').forEach(e => e.classList.toggle('on', e.dataset.v === v));
+  const r = v === 'vRead';
+  $('#hPrev').style.display = r ? '' : 'none'; $('#hNext').style.display = r ? '' : 'none'; $('#hFocus').style.display = r ? '' : 'none';
+  if (!r) closeFocus();
+  if (asOn) asStop();
+  $('#asFab').classList.toggle('show', r);
+  clearSel();
+  if (v === 'vRead') renderReader();
+  if (v === 'vBooks') renderBooks();
+  if (v === 'vPlan') renderPlan();
+  if (v === 'vHl') renderHl();
+  if (v === 'vSet') renderSet();
+  updBack();
+}
+function updBack() {
+  const sub = (view === 'vBooks' && bookOpen !== null) || (view === 'vPlan' && dayOpen !== null);
+  $('#hBack').style.visibility = sub ? 'visible' : 'hidden';
+  $('#hBack').style.display = view === 'vRead' ? 'none' : '';
+  renderPasses();
+}
+/* 3 boxes left of the title on the Books screen: green = reading done this year, red = reading he is on now */
+function renderPasses() {
+  const el = $('#passes'); if (!el) return;
+  const on = view === 'vBooks'; el.classList.toggle('show', on); el.classList.toggle('many', PASSES > 3); if (!on) return;
+  const y = planYear(), done = Math.min(curPassRaw(y), PASSES), now = done >= PASSES ? -1 : curPass(y);
+  let h = '';
+  for (let p = 0; p < PASSES; p++) h += '<span class="' + (p < done ? 'done' : p === now ? 'now' : '') + '">' + (p + 1) + '</span>';
+  el.innerHTML = h;
+}
+
+/* reader */
+let pendingVerse = null;
+async function renderReader(keepScroll) {
+  const [b, c] = S.pos, el = $('#reader');
+  $('#title').textContent = BOOKS[b][1] + ' ' + (c + 1);
+  $('#hPrev').disabled = (b === 0 && c === 0);
+  $('#hNext').disabled = (b === NB - 1 && c === BOOKS[b][2] - 1);
+  let data = window.__B[b];
+  if (!data) { el.innerHTML = '<div class="loading">Загрузка…</div>'; data = await loadBook(b); if (S.pos[0] !== b || S.pos[1] !== c) return; }
+  const vs = data[c], id = chId(b, c), y = planYear(), p = rPass(), rd = isRead(id, p);
+  let h = '<div class="chtitle">' + esc(BOOKS[b][0]) + '</div><div class="chnum">' + (c + 1) + '</div>';
+  h += '<div class="passnote">Прочтение ' + (p + 1) + ' из ' + PASSES + ' · ' + y + '</div><div class="text' + (S.lines ? ' lines' : '') + '">';
+  for (let i = 0; i < vs.length; i++) {
+    const k = b + ':' + c + ':' + (i + 1), col = S.hl[k];
+    h += '<span class="v' + (col ? ' h' + col : '') + '" data-v="' + (i + 1) + '"><sup>' + (i + 1) + '</sup>' + esc(vs[i]) + '</span> ';
+  }
+  h += '</div><button class="donebtn' + (rd ? ' yes' : '') + '" id="doneBtn">' + (rd ? '✓ Глава прочитана' : 'Отметить: глава прочитана') + '</button>';
+  const miss = upToMissing(id, p), allDone = miss === 0;
+  h += '<button class="allbox' + (allDone ? ' yes' : '') + '" id="allBtn"><span class="bx">' + (allDone ? '✓' : '') + '</span><span>' + (allDone ? 'Эта глава и все до неё прочитаны' : 'Я прочитал эту главу и все главы до неё') + '</span></button>';
+  if (upToAsk && !allDone) h += '<div class="allask">Отметить прочитанными ' + esc(BOOKS[b][1]) + ' ' + (c + 1) + ' и все главы до неё (прочтение ' + (p + 1) + ' из ' + PASSES + ')?<div class="acts"><button id="allNo">Нет</button><button class="ok" id="allYes">Да, отметить</button></div></div>';
+  if (upToUndo && upToUndo.id === id && allDone) h += '<div class="allask" style="margin-top:-6px">Отмечено. Ошиблись?<div class="acts"><button id="allUndo">↩ Отменить</button></div></div>';
+  h += '<div class="navrow"><button id="bPrev">‹ Назад</button><button id="bNext">Дальше ›</button></div>';
+  el.innerHTML = h;
+  $('#bPrev').disabled = $('#hPrev').disabled; $('#bNext').disabled = $('#hNext').disabled;
+  $('#bPrev').onclick = () => step(-1); $('#bNext').onclick = () => step(1);
+  $('#doneBtn').onclick = () => {
+    const now = !isRead(id, p); markRead(id, now, p);
+    if (now) toast('✓ ' + BOOKS[b][1] + ' ' + (c + 1) + ' — прочитано');
+    renderReader(true);
+  };
+  $('#allBtn').onclick = () => {
+    if (upToMissing(id, p) === 0) { toast('Уже всё отмечено до этой главы'); return; }
+    upToAsk = !upToAsk; upToUndo = null; renderReader(true);
+  };
+  if ($('#allNo')) $('#allNo').onclick = () => { upToAsk = false; renderReader(true); };
+  if ($('#allYes')) $('#allYes').onclick = () => { upToAsk = false; markUpTo(id, p); toast('✓ Отмечено до ' + BOOKS[b][1] + ' ' + (c + 1)); renderReader(true); };
+  if ($('#allUndo')) $('#allUndo').onclick = () => {
+    const u = upToUndo; upToUndo = null;
+    if (u) { S.read[String(u.y)] = u.data; save(); toast('Отменено'); }
+    renderReader(true);
+  };
+  if (!keepScroll) {
+    if (pendingVerse) {
+      const t = el.querySelector('.v[data-v="' + pendingVerse + '"]');
+      pendingVerse = null;
+      if (t) { requestAnimationFrame(() => { t.scrollIntoView({ block: 'center' }); t.classList.add('s'); setTimeout(() => t.classList.remove('s'), 1400); }); return; }
+    }
+    $('#main').scrollTop = 0;
+  }
+}
+function openCh(b, c, v, p) { upToAsk = false; upToUndo = null; S.pos = [b, c]; save(); readPass = (p === undefined ? null : p); pendingVerse = v || null; show('vRead'); }
+function step(d) {
+  let [b, c] = S.pos; c += d;
+  if (c < 0) { if (b === 0) return; b--; c = BOOKS[b][2] - 1; }
+  if (c >= BOOKS[b][2]) { if (b === NB - 1) return; b++; c = 0; }
+  if (asOn) asStop();
+  upToAsk = false; upToUndo = null;
+  S.pos = [b, c]; save(); clearSel(); renderReader(); loadBook(Math.min(b + 1, NB - 1));
+}
+
+/* verse selection + highlights */
+let sel = new Set();
+$('#reader').addEventListener('click', e => {
+  const v = e.target.closest('.v'); if (!v) return;
+  const n = +v.dataset.v;
+  if (sel.has(n)) { sel.delete(n); v.classList.remove('s'); } else { sel.add(n); v.classList.add('s'); }
+  updSheet();
+});
+function updSheet() {
+  const on = sel.size > 0; $('#sheet').classList.toggle('on', on);
+  if (on && asOn) asStop();
+  $('#asFab').classList.toggle('show', !on && !asOn && view === 'vRead');
+  if (on) { const a = [...sel].sort((x, y) => x - y); $('#sheetLbl').textContent = BOOKS[S.pos[0]][1] + ' ' + (S.pos[1] + 1) + ':' + verseList(a); }
+}
+function verseList(a) {
+  const out = []; let i = 0;
+  while (i < a.length) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(i === j ? a[i] : a[i] + '–' + a[j]); i = j + 1; }
+  return out.join(', ');
+}
+function clearSel() { sel.clear(); document.querySelectorAll('.v.s').forEach(e => e.classList.remove('s')); $('#sheet').classList.remove('on'); if (!asOn) $('#asFab').classList.toggle('show', view === 'vRead'); }
+function applyColor(col) {
+  const [b, c] = S.pos;
+  sel.forEach(n => { const k = b + ':' + c + ':' + n; if (col) S.hl[k] = col; else delete S.hl[k]; });
+  save();
+  document.querySelectorAll('#reader .v').forEach(e => {
+    const n = +e.dataset.v; if (!sel.has(n)) return;
+    e.className = 'v' + (col ? ' h' + col : '');
+  });
+  sel.clear(); $('#sheet').classList.remove('on'); if (!asOn) $('#asFab').classList.toggle('show', view === 'vRead');
+  toast(col ? 'Выделено — останется навсегда' : 'Цвет убран');
+}
+document.querySelectorAll('.dot').forEach(d => d.onclick = () => applyColor(+d.dataset.c));
+$('#sRemove').onclick = () => applyColor(0);
+$('#sCancel').onclick = clearSel;
+$('#sCopy').onclick = () => {
+  const [b, c] = S.pos, a = [...sel].sort((x, y) => x - y), vs = window.__B[b][c];
+  const t = a.map(n => n + ' ' + vs[n - 1]).join(' ') + '\n(' + BOOKS[b][1] + ' ' + (c + 1) + ':' + verseList(a) + ')';
+  try { if (window.Android) Android.copy(t); else navigator.clipboard.writeText(t); } catch (e) {}
+  clearSel(); toast('Скопировано');
+};
+
+/* books */
+function renderBooks() {
+  const el = $('#books');
+  if (bookOpen !== null) {
+    const b = bookOpen, n = BOOKS[b][2];
+    $('#title').textContent = BOOKS[b][1];
+    let h = '<div class="h2t">' + esc(BOOKS[b][0]) + '</div><div class="sub">Прочтение ' + (curPass(planYear()) + 1) + ' из ' + PASSES + ' — галочка = глава прочитана</div><div class="grid">';
+    const nx = nextCh();
+    for (let c = 0; c < n; c++) {
+      const id = chId(b, c), rd = isRead(id);
+      h += '<button class="cbtn' + (id === nx ? ' nx' : rd ? ' rd' : '') + '" data-c="' + c + '">' + (c + 1) + '</button>';
+    }
+    el.innerHTML = h + '</div>';
+    el.querySelectorAll('.cbtn').forEach(x => x.onclick = () => openCh(b, +x.dataset.c));
+    $('#main').scrollTop = 0; updBack(); return;
+  }
+  $('#title').textContent = 'Книги';
+  const nt = S.booksTab === 1, nx = nextCh(), nxB = nx < 0 ? -1 : chFromId(nx)[0];
+  // the 📖 button: if the chapter he was on is finished, it shows (in red) and opens the NEXT chapter
+  const hb = nx >= 0 ? chFromId(nx) : S.pos;
+  /* v13 (Ben's note #40): words + Ezra 7:9-10 (Synodal text, same as b/14.js) on top of the main Books screen */
+  let h = '<div class="motto"><div class="mt1">Имея Библию — читай её.<br>Читая Библию — исполняй её.</div>' +
+    '<div class="mt2"><sup>9</sup> Ибо в первый день первого месяца было начало выхода из Вавилона, и в первый день пятого месяца он пришел в Иерусалим, так как благодеющая рука Бога его была над ним, <sup>10</sup> потому что Ездра расположил сердце свое к тому, чтобы изучать закон Господень и исполнять его, и учить в Израиле закону и правде.</div><div class="mt3">Ездра 7:9–10</div></div>';
+  h += '<div class="seg"><button class="lt' + (nt ? '' : ' on') + '" data-t="0" aria-label="Ветхий Завет">В</button><button class="lt' + (nt ? ' on' : '') + '" data-t="1" aria-label="Новый Завет">Н</button>' +
+    '<button class="here' + (nx >= 0 ? ' nx' : '') + '" id="bHere">📖 ' + esc(BOOKS[hb[0]][1]) + ' ' + (hb[1] + 1) + '</button></div>';
+  for (let b = nt ? OT : 0; b < (nt ? NB : OT); b++) {
+    const n = BOOKS[b][2]; let r = 0;
+    for (let c = 0; c < n; c++) if (isRead(chId(b, c))) r++;
+    h += '<button class="brow" data-b="' + b + '"><div style="flex:1"><div class="nm">' + esc(BOOKS[b][1]) + (b === nxB ? '<span class="nxd"></span>' : '') + '</div>' +
+      (r ? '<div class="bar"><i style="width:' + (r / n * 100) + '%"></i></div>' : '') + '</div><div class="ct' + (r === n ? ' full' : '') + '">' +
+      (r ? (r === n ? '✓ ' + n : r + ' / ' + n) : n) + '</div></button>';
+  }
+  el.innerHTML = h;
+  $('#bHere').onclick = () => {
+    bookOpen = hb[0]; S.booksTab = hb[0] >= OT ? 1 : 0; renderBooks();
+    const r = document.querySelector('#books .cbtn[data-c="' + hb[1] + '"]'), m = $('#main');
+    if (r && m) m.scrollTop = Math.max(0, r.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - m.clientHeight / 2 + r.offsetHeight / 2);
+  };
+  el.querySelectorAll('.seg button[data-t]').forEach(x => x.onclick = () => { S.booksTab = +x.dataset.t; save(); renderBooks(); $('#main').scrollTop = 0; });
+  el.querySelectorAll('.brow').forEach(x => x.onclick = () => { bookOpen = +x.dataset.b; renderBooks(); });
+  updBack();
+}
+
+/* plan + calendar */
+function xSvg() { return '<svg viewBox="0 0 100 100"><line x1="18" y1="18" x2="82" y2="82"/><line x1="82" y1="18" x2="18" y2="82"/></svg>'; }
+function fmtDate(y, d) { const dt = new Date(y, 0, 1 + d); return dt.getDate() + ' ' + MONTHS_G[dt.getMonth()] + ' ' + y; }
+function chWord(n) { const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'глава' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'главы' : 'глав'; }
+function renderPlan() {
+  const y = planYear(), p = plan(y), el = $('#plan'), t = today();
+  if (dayOpen !== null) return renderDay(y, dayOpen);
+  $('#title').textContent = 'План ' + y;
+  const st = status(y);
+  let h = '<div class="status">';
+  if (allPassesDone(y)) h += '<div class="big good">Вся Библия прочитана ' + PASSES + ' ' + razWord(PASSES) + '! ✓</div>';
+  else if (st.before) h += '<div class="big">План начнётся 1 января ' + y + '</div><div class="small">' + (st.ahead ? 'Уже прочитано заранее: ' + st.ahead + ' ' + chWord(st.ahead) + '.' : 'Можно начать раньше — всё прочитанное засчитается.') + '</div>';
+  else if (st.behind) h += '<div class="big bad">Отстаёте на ' + st.behind + ' ' + chWord(st.behind) + '</div><div class="small">Прочитайте их, и красные крестики станут зелёными.' + (st.todayLeft ? ' Плюс ' + st.todayLeft + ' ' + chWord(st.todayLeft) + ' на сегодня.' : '') + '</div>';
+  else if (st.todayLeft) h += '<div class="big">На сегодня осталось ' + st.todayLeft + ' ' + chWord(st.todayLeft) + '</div><div class="small">До сегодняшнего дня всё прочитано ✓' + (st.ahead ? ' Вперёд прочитано: ' + st.ahead + '.' : '') + '</div>';
+  else if (st.ahead) h += '<div class="big good">Опережаете на ' + st.ahead + ' ' + chWord(st.ahead) + '</div><div class="small">Сегодняшнее чтение выполнено ✓</div>';
+  else h += '<div class="big good">Всё по плану ✓</div><div class="small">Сегодняшнее чтение выполнено.</div>';
+  h += '<div class="small">Прочтение ' + (Math.min(curPassRaw(y), PASSES - 1) + 1) + ' из ' + PASSES + ' · около ' + Math.round(TOTAL * PASSES / p.days) + ' глав в день, по длине текста</div></div>';
+  // today's (or next) reading
+  let nd = st.before ? 0 : Math.min(st.d, p.days - 1);
+  if (!st.before && st.behind) { for (let d = 0; d < p.days; d++) if (!dayDone(y, d)) { nd = d; break; } }
+  const [a, b] = dayRange(y, nd);
+  const lbl = st.before ? 'Первый день — 1 января' : (st.behind ? 'Следующее по плану — ' + fmtDate(y, nd).replace(' ' + y, '') : 'Сегодня');
+  h += '<div class="todaycard"><div class="t">' + lbl + '</div><div class="r">' + esc(rangeText(a, b)) + '</div><button id="goDay">Открыть этот день</button></div>';
+  // calendar month
+  if (calMonth === null || calMonth[0] !== y) calMonth = [y, t.getFullYear() === y ? t.getMonth() : 0];
+  const m = calMonth[1], first = new Date(y, m, 1), dim = new Date(y, m + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;
+  h += '<div class="mhead"><button id="mPrev"' + (m === 0 ? ' disabled style="opacity:.3"' : '') + '>‹</button><div class="mn">' + MONTHS[m] + ' ' + y + '</div><button id="mNext"' + (m === 11 ? ' disabled style="opacity:.3"' : '') + '>›</button></div>';
+  h += '<div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div class="cal">';
+  for (let i = 0; i < lead; i++) h += '<div class="day empty"></div>';
+  for (let dd = 1; dd <= dim; dd++) {
+    const date = new Date(y, m, dd), di = dayOfYear(date);
+    let cls = 'day';
+    const done = dayDone(y, di);
+    if (done) cls += ' g'; else if (date < t) cls += ' r';
+    if (+date === +t) cls += ' today';
+    h += '<button class="' + cls + '" data-d="' + di + '">' + dd + ((done || date < t) ? xSvg() : '') + '</button>';
+  }
+  h += '</div><div class="legend"><span><b style="color:var(--green)">✕</b> прочитано</span><span><b style="color:var(--red)">✕</b> не догнали</span></div>';
+  el.innerHTML = h;
+  $('#goDay').onclick = () => { dayOpen = nd; renderPlan(); };
+  $('#mPrev').onclick = () => { if (calMonth[1] > 0) { calMonth[1]--; renderPlan(); } };
+  $('#mNext').onclick = () => { if (calMonth[1] < 11) { calMonth[1]++; renderPlan(); } };
+  el.querySelectorAll('.day[data-d]').forEach(x => x.onclick = () => { dayOpen = +x.dataset.d; renderPlan(); });
+  updBack();
+}
+function renderDay(y, d) {
+  const el = $('#plan'), [a, b] = dayRange(y, d);
+  $('#title').textContent = fmtDate(y, d).replace(' ' + y, '');
+  let h = '<div class="h2t">' + esc(rangeText(a, b)) + '</div><div class="sub">День ' + (d + 1) + ' из ' + plan(y).days + ' · ' + (b - a) + ' ' + chWord(b - a) + ' · прочтение ' + (Math.floor(a / TOTAL) + 1) + ' из ' + PASSES + '</div>';
+  for (let s = a; s < b; s++) {
+    const id = s % TOTAL, ok = slotDone(y, s);
+    h += '<button class="dayitem' + (ok ? ' rd' : '') + '" data-id="' + id + '" data-p="' + Math.floor(s / TOTAL) + '"><span class="ck">' + (ok ? '✓' : '') + '</span><span class="nm">' + esc(chName(id)) + '</span><span style="color:var(--muted)">›</span></button>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('.dayitem').forEach(x => x.onclick = () => { const [bb, cc] = chFromId(+x.dataset.id); openCh(bb, cc, undefined, +x.dataset.p); });
+  $('#main').scrollTop = 0; updBack();
+}
+
+/* highlights list */
+function renderHl() {
+  $('#title').textContent = 'Выделения';
+  const el = $('#hls'), keys = Object.keys(S.hl).map(k => k.split(':').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+  if (!keys.length) { el.innerHTML = '<div class="empty-note">Здесь будут ваши выделенные стихи.<br>Нажмите на стих при чтении и выберите цвет.</div>'; return; }
+  const need = [...new Set(keys.map(k => k[0]))];
+  Promise.all(need.map(loadBook)).then(() => {
+    const colors = ['', '#f5cf1d', '#4cc56c', '#4f9dff', '#ff6faa', '#ff9a2e'];
+    el.innerHTML = '<div class="sub">' + keys.length + ' выделенных стихов</div>' + keys.map(([b, c, v]) => {
+      const t = (window.__B[b][c] || [])[v - 1] || '';
+      return '<button class="hlitem" style="border-color:' + colors[S.hl[b + ':' + c + ':' + v]] + '" data-k="' + b + ':' + c + ':' + v + '"><div class="ref">' + esc(BOOKS[b][1]) + ' ' + (c + 1) + ':' + v + '</div><div class="tx">' + esc(t) + '</div></button>';
+    }).join('');
+    el.querySelectorAll('.hlitem').forEach(x => x.onclick = () => { const [b, c, v] = x.dataset.k.split(':').map(Number); openCh(b, c, v); });
+  });
+}
+
+/* settings */
+function renderSet() {
+  $('#title').textContent = 'Настройки';
+  const el = $('#sets');
+  el.innerHTML = '<div class="set"><div class="it"><span>Размер текста</span><div class="pill"><button id="fsM">A−</button><button disabled style="min-width:44px">' + S.fs + '</button><button id="fsP">A+</button></div></div>' +
+    '<div class="it"><span>Каждый стих с новой строки</span><div class="pill"><button data-ln="0" class="' + (S.lines ? '' : 'on') + '">Нет</button><button data-ln="1" class="' + (S.lines ? 'on' : '') + '">Да</button></div></div>' +
+    '<div class="it"><span>Раз в год</span><div class="pill"><button id="psM">−</button><button disabled style="min-width:44px">' + PASSES + '</button><button id="psP">+</button></div></div>' +
+    '<div class="it"><span>Тема</span><div class="pill"><button data-th="dark" class="' + (S.theme === 'dark' ? 'on' : '') + '">Тёмная</button><button data-th="light" class="' + (S.theme === 'light' ? 'on' : '') + '">Светлая</button></div></div></div>' +
+    '<div class="sub" style="text-align:center">Синодальный перевод · 66 книг · ' + TOTAL + ' глав</div>';
+  const setPasses = n => passesTo(n);
+  $('#psM').onclick = () => setPasses(PASSES - 1);
+  $('#psP').onclick = () => setPasses(PASSES + 1);
+  $('#fsM').onclick = () => { S.fs = Math.max(14, S.fs - 1); applyLook(); save(); renderSet(); };
+  $('#fsP').onclick = () => { S.fs = Math.min(34, S.fs + 1); applyLook(); save(); renderSet(); };
+  el.querySelectorAll('[data-ln]').forEach(x => x.onclick = () => { S.lines = x.dataset.ln === '1'; save(); renderSet(); });
+  el.querySelectorAll('[data-th]').forEach(x => x.onclick = () => { S.theme = x.dataset.th; applyLook(); save(); renderSet(); });
+  if (window.syncRenderSet) syncRenderSet(el);
+}
+const ICO_SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const ICO_MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+function applyLook() {
+  document.documentElement.style.setProperty('--fs', S.fs + 'px');
+  document.documentElement.dataset.theme = S.theme;
+  $('#themeIco').innerHTML = S.theme === 'dark' ? ICO_SUN : ICO_MOON;
+  try { if (window.Android) Android.theme(S.theme === 'dark'); } catch (e) {}
+}
+
+/* ---------- focus window ---------- */
+const F = $('#focus');
+function placeFocus() {
+  const H = window.innerHeight, minH = 50;
+  S.focus.h = Math.max(minH, Math.min(S.focus.h, H - 80));
+  S.focus.top = Math.max(40, Math.min(S.focus.top, H - S.focus.h - 40));
+  F.style.top = S.focus.top + 'px'; F.style.height = S.focus.h + 'px';
+}
+function openFocus() { clearSel(); F.classList.add('on'); $('#focusClose').classList.add('on'); $('#hFocus').classList.add('on'); placeFocus();
+  const h = $('#focusHint'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 4000); }
+function closeFocus() { F.classList.remove('on'); $('#focusClose').classList.remove('on'); $('#hFocus').classList.remove('on'); $('#focusHint').classList.remove('on'); }
+$('#hFocus').onclick = () => F.classList.contains('on') ? closeFocus() : openFocus();
+$('#focusClose').onclick = closeFocus;
+F.querySelectorAll('[data-e]').forEach(h => {
+  h.addEventListener('pointerdown', e => {
+    e.preventDefault(); h.setPointerCapture(e.pointerId);
+    const kind = h.dataset.e, y0 = e.clientY, t0 = S.focus.top, h0 = S.focus.h;
+    const mv = ev => {
+      const dy = ev.clientY - y0;
+      if (kind === 'move') S.focus.top = t0 + dy;
+      else if (kind === 'top') { S.focus.top = Math.min(t0 + dy, t0 + h0 - 50); S.focus.h = h0 - (S.focus.top - t0); }
+      else S.focus.h = h0 + dy;
+      placeFocus();
+    };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); save(); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+});
+window.addEventListener('resize', () => { if (F.classList.contains('on')) placeFocus(); });
+
+/* ---------- auto-scroll (page moves down by itself) ---------- */
+let asOn = false, asLast = 0, asAcc = 0, asRaf = 0;
+function asPxPerSec() { return S.asSpeed * 3 * (S.fs / 20); }
+function asStart() {
+  clearSel(); asOn = true; asLast = 0; asAcc = 0;
+  $('#asBar').classList.add('on'); $('#asFab').classList.remove('show'); $('#asLvl').textContent = S.asSpeed;
+  try { if (window.Android) Android.keepAwake(true); } catch (e) {}
+  asRaf = requestAnimationFrame(asTick);
+}
+function asStop() {
+  asOn = false; cancelAnimationFrame(asRaf);
+  $('#asBar').classList.remove('on'); $('#asFab').classList.toggle('show', view === 'vRead');
+  try { if (window.Android) Android.keepAwake(false); } catch (e) {}
+}
+function asTick(t) {
+  if (!asOn) return;
+  if (asLast) {
+    const m = $('#main'), dt = Math.min(0.1, (t - asLast) / 1000);
+    asAcc += asPxPerSec() * dt;
+    const whole = Math.floor(asAcc);
+    if (whole >= 1) {
+      const before = m.scrollTop; m.scrollTop = before + whole; asAcc -= whole;
+      if (m.scrollTop + m.clientHeight >= m.scrollHeight - 2) { asStop(); toast('Конец главы'); return; }
+    }
+  }
+  asLast = t; asRaf = requestAnimationFrame(asTick);
+}
+function asSet(d) { S.asSpeed = Math.max(1, Math.min(20, S.asSpeed + d)); $('#asLvl').textContent = S.asSpeed; save(); }
+$('#asFab').onclick = asStart;
+$('#asStop').onclick = asStop;
+$('#asSlow').onclick = () => asSet(-1);
+$('#asFast').onclick = () => asSet(1);
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  if (b.dataset.v === 'vBooks' && view === 'vBooks') bookOpen = null;
+  if (b.dataset.v === 'vPlan' && view === 'vPlan') dayOpen = null;
+  show(b.dataset.v); $('#main').scrollTop = 0;
+});
+$('#hTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyLook(); save(); toast(S.theme === 'dark' ? 'Ночной режим' : 'Дневной режим'); if (view === 'vSet') renderSet(); };
+$('#hPrev').onclick = () => step(-1);
+$('#hNext').onclick = () => step(1);
+$('#hBack').onclick = () => window.handleBack();
+window.handleBack = function () {
+  if (asOn) { asStop(); return true; }
+  if (sel.size) { clearSel(); return true; }
+  if (F.classList.contains('on')) { closeFocus(); return true; }
+  if (view === 'vBooks' && bookOpen !== null) { bookOpen = null; renderBooks(); return true; }
+  if (view === 'vPlan' && dayOpen !== null) { dayOpen = null; renderPlan(); return true; }
+  if (view !== 'vRead') { show('vRead'); return true; }
+  return false;
+};
+window.onAppResume = function () { if (view === 'vPlan' && dayOpen === null) renderPlan(); };
+
+loadState();
+if (S.passes >= 1 && S.passes <= 3) PASSES = S.passes;
+function markUntil(y, d) {   /* every plan day before day d counts as read */
+  const end = d === 0 ? 0 : plan(y).ends[d - 1], c = counts(y);
+  while (c.length < TOTAL) c.push(0);
+  for (let s = 0; s < end; s++) { const id = s % TOTAL, k = Math.floor(s / TOTAL) + 1; if ((c[id] || 0) < k) c[id] = k; }
+}
+function passesTo(n, quiet) { n = Math.max(1, Math.min(3, n)); if (n === PASSES) return; PASSES = n; S.passes = n; for (const k in PLANS) delete PLANS[k];
+    /* shared version: nothing marked by hand yet -> the start-day catch-up is redone for the new number */
+    const ss = S.shareStart; if (window.__share && ss && S.shareAuto === JSON.stringify(counts(ss[0]))) { S.read[String(ss[0])] = []; markUntil(ss[0], ss[1]); S.shareAuto = JSON.stringify(counts(ss[0])); } save(); if (!quiet) renderSet(); }
+
+/* ---------- v15 (Ben): welcome on the shared version's first open - pick readings per year, then a short tour (English) ---------- */
+function welcome() {
+  const ic = id => { const e = document.getElementById(id); return e ? e.innerHTML : ''; };
+  const tabs = [...document.querySelectorAll('#tabs button')].map(b => b.innerHTML);
+  const row = (icon, t, d) => '<div class="wrow"><div class="wic">' + icon + '</div><div><b>' + t + '</b><div>' + d + '</div></div></div>';
+  let pick = PASSES;
+  const box = document.createElement('div'); box.id = 'welcome'; document.body.appendChild(box);
+  const step1 = () => {
+    box.innerHTML = '<div class="wcard"><div class="wt">Welcome</div><p>This is the Russian Synodal Bible with a reading plan for the whole year.</p>' +
+      '<p class="wq">How many times do you want to read the whole Bible this year?</p><div class="wnums">' +
+      [1, 2, 3].map(n => '<button data-n="' + n + '" class="' + (n === pick ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+      '<p class="wsm">The plan splits it into daily readings that each end on a full chapter. You can change this later in Настройки (Settings) → «Раз в год».</p>' +
+      '<button class="wgo" id="wNext">Next</button></div>';
+    box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { pick = +b.dataset.n; step1(); });
+    box.querySelector('#wNext').onclick = () => { passesTo(pick, true); step2(); };
+  };
+  const step2 = () => {
+    box.innerHTML = '<div class="wcard"><div class="wt">How it works</div>' +
+      row('<svg viewBox="0 0 24 24">' + ICO_SUN + '</svg>', 'Light / dark mode', 'The sun / moon button at the top switches between a dark page and a light page.') +
+      row(ic('hFocus'), 'Reading window', 'The window button at the top darkens everything except one band of text, so you can follow line by line. Drag its edges to move it or make it bigger.') +
+      row('<span class="wplay">' + ic('asFab') + '</span>', 'Auto-scroll', 'The round play button moves the text down slowly by itself. Use − and + to change the speed, tap again to pause.') +
+      row(tabs[0] || '', 'Читать — Read', 'The chapter you are reading. Mark it read at the end of the chapter.') +
+      row(tabs[1] || '', 'Книги — Books', 'All 66 books. Green = read, red = the next chapter to read.') +
+      row(tabs[2] || '', 'План — Plan', 'Today\'s reading and a calendar: green = day done, red = a missed day to catch up.') +
+      row(tabs[3] || '', 'Выделения — Highlights', 'Tap verses to pick them, then choose a color. All your highlights are kept here.') +
+      row(tabs[4] || '', 'Настройки — Settings', 'Text size, light / dark, and how many times a year («Раз в год»).') +
+      '<p class="wsm">Everything stays only on this phone.</p><button class="wgo" id="wGo">Start reading</button></div>';
+    box.scrollTop = 0;
+    box.querySelector('#wGo').onclick = () => { S.welcomed = 1; flushSave(); box.remove(); show(view); };
+  };
+  step1();
+}
+function razWord(n) { return n % 10 === 1 && n % 100 !== 11 ? 'раз' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'раза' : 'раз'; }
+document.addEventListener('DOMContentLoaded', function catchUp() {
+  if (S.catchUp2026) return;
+  /* v14: the version shared with church (window.__share, no link to Ben's server) starts on track from the day it is first opened */
+  const fresh = window.__share && !Object.keys(S.read || {}).length, td = today();
+  const y = fresh ? td.getFullYear() : CATCHUP.y, d = fresh ? dayOfYear(td) : dayOfYear(new Date(y, CATCHUP.m, CATCHUP.d));
+  if (fresh && y < START_YEAR) { S.catchUp2026 = 1; flushSave(); return; }
+  markUntil(y, d);
+  if (fresh) { S.shareStart = [y, d]; S.shareAuto = JSON.stringify(counts(y)); }
+  S.catchUp2026 = 1; flushSave();
+  show(view);
+});
+document.addEventListener('DOMContentLoaded', () => { if (window.__share && !S.welcomed) welcome(); });
+applyLook();
+show('vRead');
+</script>
+<script src="sync.js"></script>
+</body>
+</html>
