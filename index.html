@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bible app (Russian Synodal)</title>
+<meta name="description" content="Russian Synodal Bible app with a yearly reading plan. Download for Android, or add the web version to a computer or iPhone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Библия">
+<style>
+/* VOICE: calm, reverent, plain. IDEA: a church bulletin card. COLOUR: deep night blue, warm parchment, gold accent. TYPE: PT Serif + PT Sans (Cyrillic). */
+@import url('https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=PT+Sans:wght@400;700&display=swap');
+:root{--bg:#0e1424;--card:#172038;--ink:#f3ecdc;--mut:#b9b2a2;--gold:#d9b25c;--line:#2a3554}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Sans',system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(32px,8vw,46px)/1.08 'PT Serif',Georgia,serif;margin:8px 0 6px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 22px}
+.book{display:block;width:96px;height:96px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 16px}
+h2{font:700 22px/1.2 'PT Serif',Georgia,serif;margin:0 0 10px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;border-radius:14px;padding:15px;margin:12px 0 4px;min-height:52px}
+.gold{background:var(--gold);color:#1b1406}
+.btn:is(button){width:100%;border:0;font-family:inherit;cursor:pointer}
+.ghost{border:2px solid var(--gold);color:var(--gold)}
+ol{margin:8px 0 0;padding-left:22px}li{margin:6px 0}
+.safe{font-size:14px;color:var(--mut)}
+code{display:block;overflow-wrap:anywhere;font:13px/1.4 ui-monospace,monospace;background:#0b101d;border-radius:8px;padding:8px;margin-top:6px;color:var(--ink)}
+.foot{font-size:14px;color:var(--mut);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="book" viewBox="0 0 96 96" aria-hidden="true">
+    <rect x="16" y="10" width="64" height="78" rx="6" fill="#d9b25c"/>
+    <rect x="20" y="10" width="60" height="74" rx="5" fill="#2b3a66"/>
+    <rect x="45" y="24" width="6" height="34" rx="1.5" fill="#d9b25c"/>
+    <rect x="35" y="32" width="26" height="6" rx="1.5" fill="#d9b25c"/>
+    <rect x="58" y="84" width="6" height="12" fill="#b3412e"/>
+  </svg>
+  <h1>Библия · Bible</h1>
+  <p class="lead">The Russian Synodal Bible · 66 books · a reading plan for the year. When you first open it, you choose how many times you want to read the whole Bible this year, and it shows you how everything works.</p>
+
+  <div class="card">
+    <h2>Android</h2>
+    <a class="btn gold" href="Bible.apk" download>Download the app</a>
+    <ol>
+      <li>Tap <b>Download the app</b>, then open the downloaded file.</li>
+      <li>If your phone blocks it, tap <b>Settings</b> → turn on <b>Allow from this source</b>, then go back.</li>
+      <li>Tap <b>Install</b>, then <b>Open</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Computer</h2>
+    <button class="btn gold" id="add">Add to home screen</button>
+    <div id="how" aria-live="polite"></div>
+    <a class="btn ghost" href="read.html">Open in the browser</a>
+    <ol>
+      <li>Click <b>Add to home screen</b>, then <b>Install</b>.</li>
+      <li>Click the <b>Библия</b> icon to open it. It has its own window. After the first time, it opens without internet too.</li>
+    </ol>
+    <p class="safe" style="margin:10px 0 0"><b style="color:var(--ink)">Keys:</b> ↑ ↓ move the text, Space starts and stops auto-scroll, Enter closes the reading window.</p>
+    <p class="safe" style="margin:10px 0 0">Your reading and highlights are saved only on your own computer - nothing is shared or uploaded.</p>
+  </div>
+
+  <div class="card">
+    <h2>iPhone</h2>
+    <a class="btn ghost" href="read.html">Read in the browser</a>
+    <ol>
+      <li>Open this page in <b>Safari</b> and tap <b>Read in the browser</b>.</li>
+      <li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li>
+      <li>Choose <b>Add to Home Screen</b> → <b>Add</b>. The Bible now opens like an app.</li>
+    </ol>
+    <p class="safe" style="margin:10px 0 0"><b style="color:var(--ink)">Note for iPhone:</b> there is no iPhone app - this is the web version, so it won't work completely like a real app (for example, the screen may turn off during auto-scroll). Always open it from the Home Screen icon so your reading stays saved. On Android it is a full app and works completely.</p>
+    <p class="safe" style="margin:10px 0 0">Your reading and highlights are saved only on your own phone - nothing is shared or uploaded.</p>
+  </div>
+
+  <div class="card safe">
+    <b style="color:var(--ink)">Safety - why download only from this page.</b> This page is on GitHub, and only the app's author can change the files here. The page is sent over a secure (https) connection, so nothing can be swapped on the way to your phone. A copy passed around by text, WhatsApp or a USB stick could have been changed by someone to hide harmful software (like a program that spies on your phone) - you would have no way to tell. That's why it's much safer to get it here: please don't pass the file on - send people this link instead. The app is also signed by its author: if anyone changes the file, Android will not install it over the real app. To double-check, the file's fingerprint (SHA-256) is:
+    <code>dc4bc286917dae25adbf30fc4144483510521342370db99c545a42c0b4c5be9b</code>
+  </div>
+
+  <p class="foot"><span style="display:inline-block;text-align:left">Имея Библию — читай её.<br>Читая Библию — исполняй её.</span></p>
+</div>
+<script>
+(function(){
+  var ask=null,b=document.getElementById('add'),how=document.getElementById('how');
+  function say(t){how.innerHTML='<p style="margin:10px 0">'+t+'</p>'}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e});
+  window.addEventListener('appinstalled',function(){ask=null;say('Added. Open it from the <b>Библия</b> icon.')});
+  b.addEventListener('click',function(){
+    if(ask){ask.prompt();ask=null;return}
+    var u=navigator.userAgent;
+    if(/iPhone|iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))say('On iPhone and iPad: tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>.');
+    else if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg/.test(u))say('In Safari: click <b>File</b> → <b>Add to Dock</b>.');
+    else if(/Firefox/.test(u))say('Firefox may not be able to add it. Open this page in <b>Chrome</b>, <b>Edge</b> or <b>Brave</b> and click the button again.');
+    else say('If it is already added, open it from the <b>Библия</b> icon. If not, open the browser menu and choose <b>Install</b> or <b>Add to Home screen</b>.');
+  });
+})();
+</script>
+</body>
+</html>
